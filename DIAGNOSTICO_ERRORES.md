@@ -196,6 +196,67 @@ docker compose down -v
 docker compose up --build
 curl http://localhost:3000/api/health
 
+## Avance de validacion de Docker Compose
+
+Estado: Validado.
+
+Resultado parcial:
+El endpoint /api/health respondio correctamente con estado 200 OK:
+{"status":"UP","database":"CONNECTED"}
+
+### Inicializacion automatica de PostgreSQL
+
+Estado: Corregido y validado.
+
+Problema encontrado:
+Aunque Docker Compose levantaba correctamente la API y PostgreSQL, el endpoint /api/posiciones fallaba porque la base de datos iniciaba vacia y no existia la tabla equipos.
+
+Evidencia inicial:
+Al ejecutar:
+docker exec -it futbol-postgres psql -U postgres -d futbol_db -c "\dt"
+
+se obtuvo:
+Did not find any relations.
+
+Tambien el endpoint /api/posiciones respondia:
+{"error":"Error al obtener la tabla de posiciones"}
+
+Correccion aplicada:
+Se creo el archivo db/init.sql para inicializar automaticamente la base de datos de PostgreSQL al crear el volumen por primera vez.
+
+El script crea la tabla equipos con las columnas:
+- id SERIAL PRIMARY KEY
+- nombre VARCHAR(50) NOT NULL
+- puntos INT DEFAULT 0
+- diferencia_goles INT DEFAULT 0
+
+Tambien se agregaron datos iniciales:
+- ITP F.C.
+- Putumayo FC
+- Mocoa United
+
+Adicionalmente, se modifico docker-compose.yml para montar el script en:
+/docker-entrypoint-initdb.d/init.sql
+
+Comandos de validacion ejecutados:
+docker compose down -v
+docker compose up --build
+curl -UseBasicParsing http://localhost:3000/api/health
+curl -UseBasicParsing http://localhost:3000/api/posiciones
+docker exec -it futbol-postgres psql -U postgres -d futbol_db -c "\dt"
+docker exec -it futbol-postgres psql -U postgres -d futbol_db -c "SELECT * FROM equipos ORDER BY puntos DESC, diferencia_goles DESC;"
+
+Resultado obtenido:
+El endpoint /api/health respondio con estado 200 OK:
+{"status":"UP","database":"CONNECTED"}
+
+El endpoint /api/posiciones respondio con estado 200 OK y retorno los equipos:
+- ITP F.C. con 9 puntos
+- Putumayo FC con 6 puntos
+- Mocoa United con 3 puntos
+
+PostgreSQL mostro que la tabla equipos fue creada correctamente.
+
 ## Estado de avance
 
 | Tarea | Estado |
@@ -203,11 +264,13 @@ curl http://localhost:3000/api/health
 | Diagnostico inicial | Completado |
 | Correccion de Dockerfile | Completado |
 | Validacion del build de Dockerfile | Completado |
-| Correccion de docker-compose.yml | Pendiente |
+| Correccion de docker-compose.yml | Completado |
 | Correccion de tests locales | Completado |
 | Validacion con npm test | Completado |
-| Validacion con docker compose up | Pendiente |
-| Prueba de /api/health local | Pendiente |
+| Validacion con docker compose up | Completado |
+| Prueba de /api/health local | Completado |
+| Prueba de /api/posiciones local | Completado |
+| Inicializacion local de PostgreSQL | Completado |
 
 Estado: Corregido.
 
