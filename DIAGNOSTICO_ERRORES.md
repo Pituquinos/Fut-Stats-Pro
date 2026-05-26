@@ -25,6 +25,11 @@ El Dockerfile usa una imagen antigua de Node.js, como node:14, lo cual puede gen
 Evidencia:
 FROM node:14
 
+Estado: Corregido.
+
+Correccion aplicada:
+Se cambio la imagen base de node:14 a node:24-slim.
+
 Solucion propuesta:
 Actualizar la imagen base a:
 FROM node:24-slim
@@ -43,6 +48,11 @@ El Dockerfile expone el puerto 8080, pero la aplicacion usa PORT o 3000 por defe
 
 Evidencia:
 EXPOSE 8080
+
+Estado: Corregido.
+
+Correccion aplicada:
+Se cambio EXPOSE 8080 por EXPOSE 3000, de acuerdo con el puerto usado por la API.
 
 Solucion propuesta:
 Cambiarlo por:
@@ -64,6 +74,11 @@ No existe package-lock.json en la raiz del proyecto, por lo que las instalacione
 Evidencia:
 No se encontro package-lock.json ni npm-shrinkwrap.json en la raiz del proyecto.
 
+Estado: Corregido.
+
+Correccion aplicada:
+Se genero package-lock.json mediante npm install y se actualizo el Dockerfile para usar npm ci, permitiendo instalaciones reproducibles.
+
 Solucion propuesta:
 Ejecutar npm install para generar package-lock.json, versionarlo en Git y luego actualizar el Dockerfile para usar npm ci.
 
@@ -72,6 +87,15 @@ npm install
 npm test
 
 ---
+
+## Validacion del Dockerfile
+
+Comandos ejecutados:
+docker build -t futbol-stats-pro .
+docker compose build --no-cache
+
+Resultado:
+Ambos comandos finalizaron correctamente.
 
 ### Error 4: Uso incorrecto de localhost en docker-compose.yml
 
@@ -177,7 +201,8 @@ curl http://localhost:3000/api/health
 | Tarea | Estado |
 | --- | --- |
 | Diagnostico inicial | Completado |
-| Correccion de Dockerfile | Pendiente |
+| Correccion de Dockerfile | Completado |
+| Validacion del build de Dockerfile | Completado |
 | Correccion de docker-compose.yml | Pendiente |
 | Correccion de tests locales | Completado |
 | Validacion con npm test | Completado |
