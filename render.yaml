@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: futbolstats-pro-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: futbolstats-pro-db
+          property: connectionString
+
+databases:
+  - name: futbolstats-pro-db
+    plan: free
+    databaseName: futbol_db
+    user: futbol_user
